@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Presentación Challenge 7 — E-commerce Microservicios</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --surface3: #202032;
+    --border: #2a2a3d;
+    --accent: #7c6af7;
+    --accent2: #3ecfb0;
+    --accent3: #f76a6a;
+    --accent4: #f7a94a;
+    --blue: #82aaff;
+    --pink: #ff75b5;
+    --text: #e8e8f0;
+    --muted: #9999bd;
+    --muted2: #72729b;
+    --mono: 'Space Mono', monospace;
+    --sans: 'Syne', sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.7; }
+  ::selection { background: rgba(124,106,247,.45); }
+  .hero { padding: 82px 40px 60px; border-bottom: 1px solid var(--border); position: relative; overflow: hidden; }
+  .hero::before { content: ''; position: absolute; top: -130px; left: -120px; width: 600px; height: 600px; background: radial-gradient(circle, rgba(124,106,247,0.19) 0%, transparent 70%); pointer-events: none; }
+  .hero::after { content: ''; position: absolute; bottom: -120px; right: -90px; width: 520px; height: 520px; background: radial-gradient(circle, rgba(62,207,176,0.13) 0%, transparent 70%); pointer-events: none; }
+  .hero-inner { max-width: 1160px; margin: 0 auto; position: relative; }
+  .hero-label { font-family: var(--mono); font-size: 11px; color: var(--accent); letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 16px; }
+  .hero h1 { font-size: clamp(38px, 6vw, 78px); font-weight: 800; line-height: 1.02; margin-bottom: 22px; letter-spacing: -0.035em; }
+  .hero h1 span { color: var(--accent); }
+  .hero-sub { color: var(--muted); max-width: 850px; font-family: var(--mono); font-size: 13px; position: relative; }
+  .badges { display: flex; gap: 10px; margin-top: 28px; flex-wrap: wrap; }
+  .badge { font-family: var(--mono); font-size: 11px; padding: 5px 12px; border-radius: 4px; border: 1px solid; }
+  .badge-purple { color: var(--accent); border-color: var(--accent); background: rgba(124,106,247,0.08); }
+  .badge-teal { color: var(--accent2); border-color: var(--accent2); background: rgba(62,207,176,0.08); }
+  .badge-red { color: var(--accent3); border-color: var(--accent3); background: rgba(247,106,106,0.08); }
+  .badge-amber { color: var(--accent4); border-color: var(--accent4); background: rgba(247,169,74,0.08); }
+  .badge-blue { color: var(--blue); border-color: var(--blue); background: rgba(130,170,255,0.08); }
+  nav { position: sticky; top: 0; z-index: 100; background: rgba(10,10,15,0.95); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 0 26px; display: flex; overflow-x: auto; }
+  nav a { font-family: var(--mono); font-size: 12px; color: var(--muted); text-decoration: none; padding: 16px 17px; border-bottom: 2px solid transparent; white-space: nowrap; transition: color 0.2s, border-color 0.2s; }
+  nav a:hover { color: var(--text); }
+  nav a.active { color: var(--accent); border-bottom-color: var(--accent); }
+  main { max-width: 1140px; margin: 0 auto; padding: 60px 40px; }
+  section { margin-bottom: 86px; }
+  .section-header { display: flex; align-items: center; gap: 16px; margin-bottom: 30px; }
+  .section-num { font-family: var(--mono); font-size: 11px; color: var(--accent); background: rgba(124,106,247,0.1); border: 1px solid rgba(124,106,247,0.3); padding: 4px 10px; border-radius: 4px; letter-spacing: 0.1em; }
+  .section-num.teal { color: var(--accent2); background: rgba(62,207,176,0.1); border-color: rgba(62,207,176,0.3); }
+  .section-num.red { color: var(--accent3); background: rgba(247,106,106,0.1); border-color: rgba(247,106,106,0.3); }
+  .section-num.amber { color: var(--accent4); background: rgba(247,169,74,0.1); border-color: rgba(247,169,74,0.3); }
+  .section-num.blue { color: var(--blue); background: rgba(130,170,255,0.1); border-color: rgba(130,170,255,0.3); }
+  h2 { font-size: 29px; font-weight: 700; letter-spacing: -0.015em; }
+  h3 { letter-spacing: -0.01em; }
+  .divider { height: 1px; background: linear-gradient(90deg, var(--accent) 0%, transparent 100%); margin-bottom: 34px; opacity: 0.3; }
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(245px, 1fr)); gap: 16px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 24px; transition: border-color 0.2s, transform 0.2s; }
+  .card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .card-icon { font-size: 24px; margin-bottom: 12px; display: block; }
+  .card-title { font-size: 14px; font-weight: 800; margin-bottom: 12px; color: var(--text); }
+  .card p, .card li { font-size: 13px; color: var(--muted); line-height: 1.7; font-family: var(--mono); }
+  .concept { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 28px 32px; margin-bottom: 20px; }
+  .concept h3 { font-size: 18px; font-weight: 800; margin-bottom: 12px; color: var(--text); }
+  .concept p { font-size: 14px; color: var(--muted); margin-bottom: 14px; line-height: 1.8; font-family: var(--mono); }
+  .concept ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .concept ul li { font-size: 13px; font-family: var(--mono); color: var(--muted); padding-left: 22px; position: relative; }
+  .concept ul li::before { content: '→'; position: absolute; left: 0; color: var(--accent); }
+  .two-col { display:grid; grid-template-columns: 1fr 1fr; gap:16px; }
+  @media(max-width:850px){ .two-col{grid-template-columns:1fr;} main{padding:40px 22px;} .hero{padding:62px 22px 46px;} }
+  pre { background: #0d0d14; border: 1px solid var(--border); border-radius: 8px; padding: 20px 24px; overflow-x: auto; margin: 16px 0; font-family: var(--mono); font-size: 12px; line-height: 1.7; color: var(--text); }
+  code { font-family: var(--mono); color: var(--accent2); }
+  .kw { color: #c792ea; } .fn { color: #82aaff; } .str { color: #c3e88d; } .cm { color: #546e7a; font-style: italic; } .num { color: #f78c6c; } .const { color: var(--accent4); } .bad { color: var(--accent3); } .good { color: var(--accent2); }
+  .tip { background: rgba(124,106,247,0.07); border: 1px solid rgba(124,106,247,0.25); border-radius: 8px; padding: 16px 20px; font-size: 13px; font-family: var(--mono); color: var(--muted); margin: 20px 0; }
+  .tip strong { color: var(--accent); }
+  .warning { background: rgba(247,169,74,0.07); border-color: rgba(247,169,74,0.28); }
+  .warning strong { color: var(--accent4); }
+  .ok { background: rgba(62,207,176,0.07); border-color: rgba(62,207,176,0.28); }
+  .ok strong { color: var(--accent2); }
+  .service-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap:14px; }
+  .service-card { border:1px solid var(--border); background:var(--surface); border-radius:10px; padding:18px; min-height:190px; }
+  .service-card h4 { font-size:15px; margin-bottom:8px; }
+  .service-card p { color:var(--muted); font-family:var(--mono); font-size:12px; margin-bottom:10px; }
+  .service-card code { color:var(--accent2); font-family:var(--mono); font-size:12px; }
+  .flow { display:flex; flex-direction:column; gap:0; max-width:900px; margin:0 auto; }
+  .flow-node { display:flex; align-items:flex-start; gap:18px; }
+  .flow-line { display:flex; flex-direction:column; align-items:center; padding-top:4px; }
+  .flow-dot { width:16px; height:16px; border-radius:50%; flex-shrink:0; border:2px solid var(--accent); background:rgba(124,106,247,.16); }
+  .flow-connector { width:2px; flex:1; min-height:24px; background:var(--border); }
+  .flow-content { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:16px 20px; margin-bottom:8px; flex:1; }
+  .flow-content h4 { font-size:14px; font-weight:800; margin-bottom:6px; }
+  .flow-content p { font-size:12px; color:var(--muted); font-family:var(--mono); }
+  .table-wrap { overflow-x:auto; border:1px solid var(--border); border-radius:10px; }
+  table { width:100%; border-collapse:collapse; }
+  th { font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:.1em; color:var(--muted2); text-align:left; padding:12px 16px; border-bottom:1px solid var(--border); background:#0d0d14; }
+  td { padding:13px 16px; border-bottom:1px solid rgba(42,42,61,.55); font-size:13px; font-family:var(--mono); color:var(--muted); vertical-align:top; }
+  tr:hover td { background:rgba(255,255,255,.025); }
+  .status-ok { color:var(--accent2); font-weight:700; }
+  .status-warn { color:var(--accent4); font-weight:700; }
+  .status-bad { color:var(--accent3); font-weight:700; }
+  .pill { display:inline-block; font-size:10px; font-family:var(--mono); padding:3px 8px; border-radius:99px; border:1px solid; margin:2px 4px 2px 0; }
+  .pill.ok { color:var(--accent2); border-color:var(--accent2); background:rgba(62,207,176,.08); }
+  .pill.purple { color:var(--accent); border-color:var(--accent); background:rgba(124,106,247,.08); }
+  .pill.warn { color:var(--accent4); border-color:var(--accent4); background:rgba(247,169,74,.08); }
+  .pill.red { color:var(--accent3); border-color:var(--accent3); background:rgba(247,106,106,.08); }
+  .q-grid { display:flex; flex-direction:column; gap:0; }
+  .q-category { font-family:var(--mono); font-size:11px; color:var(--accent); letter-spacing:.1em; text-transform:uppercase; padding:24px 0 10px; border-bottom:1px solid var(--border); margin-bottom:4px; }
+  .q-item { display:flex; gap:16px; border-bottom:1px solid var(--border); cursor:pointer; transition:background .15s; border-radius:6px; padding:14px 16px; }
+  .q-item:hover { background:var(--surface); }
+  .q-num { font-family:var(--mono); font-size:11px; color:var(--accent); min-width:32px; padding-top:2px; }
+  .q-text { font-size:14px; color:var(--text); flex:1; }
+  .q-answer { display:none; font-size:13px; color:var(--muted); font-family:var(--mono); line-height:1.7; margin-top:10px; padding:14px 16px; background:var(--surface2); border-left:2px solid var(--accent); border-radius:0 6px 6px 0; }
+  .q-item.open .q-answer { display:block; }
+  .q-difficulty { font-family:var(--mono); font-size:10px; padding:3px 8px; border-radius:3px; height:fit-content; margin-top:3px; white-space:nowrap; }
+  .easy { background:rgba(62,207,176,.12); color:var(--accent2); }
+  .medium { background:rgba(247,169,74,.12); color:var(--accent4); }
+  .hard { background:rgba(247,106,106,.12); color:var(--accent3); }
+  .checklist { display:flex; flex-direction:column; gap:10px; }
+  .check-item { display:flex; gap:14px; align-items:flex-start; background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:14px 18px; }
+  .check-box { width:18px; height:18px; border:2px solid var(--accent); border-radius:4px; flex-shrink:0; margin-top:2px; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:12px; transition:background .15s; font-family:var(--mono); }
+  .check-box.checked { background:var(--accent); color:white; }
+  .check-label { font-size:13px; font-family:var(--mono); color:var(--muted); }
+  .check-label strong { color:var(--text); display:block; margin-bottom:2px; }
+  .mini-title { font-family:var(--mono); font-size:11px; color:var(--accent2); text-transform:uppercase; letter-spacing:.12em; margin-bottom:10px; }
+  .callout-title { color:var(--text); font-weight:800; font-size:15px; margin-bottom:8px; }
+  footer { text-align:center; padding:42px; color:var(--muted); font-family:var(--mono); font-size:12px; border-top:1px solid var(--border); }
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-label">// Challenge_7 — presentación técnica defendible</div>
+    <h1>E-commerce dividido<br><span>en Microservicios</span></h1>
+    <p class="hero-sub">Guía para presentar tu proyecto: qué construiste, cómo cumple el challenge7.md, qué significa cada concepto, cómo defender Docker, JWT, arquitectura, flujo de compra, errores, circuit breaker y preguntas técnicas típicas.</p>
+    <div class="badges">
+      <span class="badge badge-purple">5 microservicios</span>
+      <span class="badge badge-teal">Flask + REST</span>
+      <span class="badge badge-red">JWT Bearer Token</span>
+      <span class="badge badge-amber">PostgreSQL por servicio</span>
+      <span class="badge badge-blue">Docker Compose</span>
+    </div>
+  </div>
+</div>
+<nav>
+  <a href="#intro" class="active">Intro</a>
+  <a href="#challenge">Challenge</a>
+  <a href="#proyecto">Proyecto</a>
+  <a href="#microservicios">Microservicios</a>
+  <a href="#docker">Docker</a>
+  <a href="#jwt">JWT</a>
+  <a href="#rest">REST</a>
+  <a href="#flujo">Flujo</a>
+  <a href="#errores">Errores</a>
+  <a href="#demo">Demo</a>
+  <a href="#preguntas">Preguntas</a>
+  <a href="#checklist">Checklist</a>
+</nav>
+<main>
+
+<section id="intro">
+  <div class="section-header"><span class="section-num">01</span><h2>Resumen ejecutivo para presentar</h2></div>
+  <div class="divider"></div>
+  <div class="concept">
+    <h3>Idea principal</h3>
+    <p>Mi proyecto toma un e-commerce que en un monolito tendría usuarios, productos, stock, pedidos y pagos mezclados, y lo divide en 5 microservicios independientes. Cada servicio tiene su API REST, su base PostgreSQL, su Dockerfile y su configuración por variables de entorno.</p>
+    <p>El flujo principal es crear un pedido: el usuario se autentica, obtiene un JWT, llama a orders-service, y orders-service coordina products-service, inventory-service y payments-service por HTTP sin tocar bases ajenas.</p>
+  </div>
+  <div class="card-grid">
+    <div class="card"><span class="card-icon">🧩</span><div class="card-title">Qué resolví</div><p>Separé el sistema por dominios de negocio: autenticación, catálogo, inventario, pedidos y pagos.</p></div>
+    <div class="card"><span class="card-icon">🔐</span><div class="card-title">Cómo protegí</div><p>Usé JWT. El token viaja en <code>Authorization: Bearer &lt;TOKEN&gt;</code> y cada servicio lo valida localmente.</p></div>
+    <div class="card"><span class="card-icon">🐳</span><div class="card-title">Cómo se ejecuta</div><p>Todo corre con <code>docker compose up --build</code>. No hace falta instalar PostgreSQL local.</p></div>
+    <div class="card"><span class="card-icon">🛡️</span><div class="card-title">Cómo falla</div><p>El sistema maneja errores con JSON, status codes, logs, retry, timeout, compensación y circuit breaker.</p></div>
+  </div>
+  <div class="tip ok"><strong>Frase para abrir la defensa:</strong><br>“Elegí un e-commerce porque tiene límites de dominio claros. Cada microservicio tiene una responsabilidad única y se comunica con los demás por API, no por base compartida.”</div>
+</section>
+
+<section id="challenge">
+  <div class="section-header"><span class="section-num amber">02</span><h2>Challenge7.md punto por punto</h2></div>
+  <div class="divider"></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Pide el challenge</th><th>Tu implementación</th><th>Estado</th><th>Cómo defenderlo</th></tr></thead>
+      <tbody>
+        <tr><td>Mínimo 3 microservicios</td><td>Tenés 5: auth, products, inventory, orders y payments.</td><td class="status-ok">Cumple</td><td>Supera el mínimo y cada uno corresponde a un dominio del e-commerce.</td></tr>
+        <tr><td>Responsabilidades distintas</td><td>Cada servicio tiene una función concreta.</td><td class="status-ok">Cumple</td><td>No separaste por archivos, separaste por negocio.</td></tr>
+        <tr><td>API REST por servicio</td><td>Todos exponen endpoints HTTP con JSON.</td><td class="status-ok">Cumple</td><td>Usás GET, POST, PUT, PATCH y DELETE según corresponda.</td></tr>
+        <tr><td>Autenticación con JWT o token</td><td>Usás JWT firmado con JWT_SECRET.</td><td class="status-ok">Cumple</td><td>Los endpoints sensibles requieren Authorization: Bearer token.</td></tr>
+        <tr><td>Base privada por microservicio</td><td>Cada servicio tiene su PostgreSQL independiente.</td><td class="status-ok">Cumple</td><td>No hay foreign keys entre servicios ni conexión a bases ajenas.</td></tr>
+        <tr><td>Comunicación por API/eventos</td><td>orders-service llama por HTTP a products, inventory y payments.</td><td class="status-ok">Cumple</td><td>El servicio de pedidos coordina, pero no invade otros datos.</td></tr>
+        <tr><td>Manejo de errores y resiliencia</td><td>Status codes, JSON, logs, retry, timeout, compensación y circuit breaker.</td><td class="status-ok">Cumple</td><td>Si pago falla, libera stock y marca PAYMENT_FAILED.</td></tr>
+        <tr><td>Docker obligatorio</td><td>Cada servicio tiene Dockerfile.</td><td class="status-ok">Cumple</td><td>Cada microservicio se puede construir como imagen propia.</td></tr>
+        <tr><td>docker compose up</td><td>docker-compose.yml levanta servicios y DBs.</td><td class="status-ok">Cumple</td><td>Con un comando se levanta todo el ecosistema.</td></tr>
+        <tr><td>DBs en contenedores</td><td>Usás postgres:16 para cada DB.</td><td class="status-ok">Cumple</td><td>No necesitás PostgreSQL local.</td></tr>
+        <tr><td>Variables de entorno</td><td>DATABASE_URL, JWT_SECRET y URLs internas vienen del entorno.</td><td class="status-ok">Cumple</td><td>No hardcodeás secretos ni conexiones en el código.</td></tr>
+        <tr><td>Clean Code y nombres claros</td><td>Funciones como create_order, reserve_stock, jwt_required, call_service.</td><td class="status-ok">Cumple</td><td>Los nombres explican intención y responsabilidad.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="tip"><strong>Clave:</strong><br>El challenge no te pide hacer Amazon. Te pide demostrar arquitectura modular, separación de responsabilidades, APIs claras, seguridad, bases privadas y despliegue con Docker.</div>
+</section>
+
+<section id="proyecto">
+  <div class="section-header"><span class="section-num teal">03</span><h2>Arquitectura de tu proyecto</h2></div>
+  <div class="divider"></div>
+  <pre>Cliente / Thunder Client / curl
+        |
+        | Authorization: Bearer &lt;JWT&gt;
+        v
+  orders-service  ----------------------&gt; products-service  ----&gt; products-db
+        |                                
+        |-------------------------------&gt; inventory-service ----&gt; inventory-db
+        |                                
+        |-------------------------------&gt; payments-service  ----&gt; payments-db
+
+  auth-service ----&gt; auth-db
+  orders-service --&gt; orders-db</pre>
+  <div class="service-grid">
+    <div class="service-card"><h4 style="color:var(--accent)">auth-service</h4><p>Registra usuarios, valida credenciales y emite JWT.</p><code>POST /auth/register<br>POST /auth/login<br>GET /auth/me<br>GET /health</code></div>
+    <div class="service-card"><h4 style="color:var(--accent2)">products-service</h4><p>Administra catálogo de productos activos.</p><code>GET /products<br>GET /products/&lt;id&gt;<br>POST /products<br>PUT /products/&lt;id&gt;<br>DELETE /products/&lt;id&gt;</code></div>
+    <div class="service-card"><h4 style="color:var(--accent4)">inventory-service</h4><p>Controla stock disponible y reservado.</p><code>GET /inventory/&lt;product_id&gt;<br>PUT /inventory/&lt;product_id&gt;<br>POST /inventory/reserve<br>POST /inventory/release</code></div>
+    <div class="service-card"><h4 style="color:var(--blue)">orders-service</h4><p>Coordina el flujo de compra.</p><code>POST /orders<br>GET /orders<br>GET /orders/&lt;id&gt;<br>PATCH /orders/&lt;id&gt;/status</code></div>
+    <div class="service-card"><h4 style="color:var(--accent3)">payments-service</h4><p>Simula cobros, rechazos y refunds.</p><code>POST /payments<br>GET /payments/&lt;id&gt;<br>POST /payments/&lt;id&gt;/refund</code></div>
+  </div>
+  <div class="two-col">
+    <div class="concept"><h3>Qué significa “dominio”</h3><p>Un dominio es una parte del negocio con reglas propias. En tu caso, “inventario” sabe de stock, “pagos” sabe de cobros y “pedidos” sabe del proceso de compra. Separarlos evita mezclar responsabilidades.</p></div>
+    <div class="concept"><h3>Por qué orders coordina</h3><p>orders-service representa el caso de uso “crear pedido”. Para hacerlo necesita producto, stock y pago. Pero no guarda productos ni pagos: solo llama a las APIs correspondientes.</p></div>
+  </div>
+</section>
+
+<section id="microservicios">
+  <div class="section-header"><span class="section-num red">04</span><h2>Microservicios: teoría y defensa</h2></div>
+  <div class="divider"></div>
+  <div class="concept">
+    <h3>¿Qué es un microservicio?</h3>
+    <p>Es una aplicación pequeña e independiente que resuelve una parte específica del negocio. Tiene su propio código, su propia API, su propia base de datos y puede correr en su propio contenedor.</p>
+    <ul>
+      <li>No es solo separar carpetas.</li>
+      <li>No es solo tener varios archivos Python.</li>
+      <li>No es una sola base con muchas tablas compartidas.</li>
+      <li>Sí es separar responsabilidades, datos y comunicación.</li>
+    </ul>
+  </div>
+  <div class="two-col">
+    <div class="concept"><h3>Monolito</h3><p>Una sola aplicación contiene todo: usuarios, productos, pagos, pedidos, inventario. Puede ser simple al principio, pero con el tiempo se vuelve difícil de modificar, escalar y mantener.</p><pre>app.py
+ ├── usuarios
+ ├── productos
+ ├── inventario
+ ├── pedidos
+ └── pagos
+
+una sola DB</pre></div>
+    <div class="concept"><h3>Microservicios</h3><p>El sistema se divide en servicios con límites claros. Si falla payments-service, no necesariamente cae products-service. Cada parte puede evolucionar de manera más independiente.</p><pre>auth-service      auth-db
+products-service  products-db
+inventory-service inventory-db
+orders-service    orders-db
+payments-service  payments-db</pre></div>
+  </div>
+  <div class="tip warning"><strong>Cuidado:</strong><br>Microservicios no siempre son mejores. Tienen más complejidad: red, Docker, errores distribuidos, logs, configuración, seguridad entre servicios. En tu proyecto los usás porque el challenge pide practicar esa arquitectura.</div>
+  <div class="concept">
+    <h3>Otras formas de hacer esta arquitectura</h3>
+    <ul>
+      <li><strong>Monolito modular:</strong> una sola app, pero organizada por módulos. Más simple, menos distribuido.</li>
+      <li><strong>Microservicios con API Gateway:</strong> un servicio central recibe requests y los redirige.</li>
+      <li><strong>Eventos/colas:</strong> en vez de llamadas HTTP directas, servicios publican eventos como OrderCreated.</li>
+      <li><strong>Serverless:</strong> funciones pequeñas ejecutadas bajo demanda.</li>
+      <li><strong>Service Mesh:</strong> capa avanzada para comunicación, seguridad y observabilidad entre servicios.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="docker">
+  <div class="section-header"><span class="section-num blue">05</span><h2>Docker y Docker Compose</h2></div>
+  <div class="divider"></div>
+  <div class="concept">
+    <h3>¿Qué es Docker?</h3>
+    <p>Docker permite empaquetar una aplicación con todo lo que necesita para correr: sistema base, librerías, dependencias y comando de arranque. Eso se llama imagen. Cuando la imagen se ejecuta, se convierte en un contenedor.</p>
+  </div>
+  <div class="card-grid">
+    <div class="card"><span class="card-icon">📦</span><div class="card-title">Imagen</div><p>Plantilla construida desde un Dockerfile. Ejemplo: imagen de auth-service.</p></div>
+    <div class="card"><span class="card-icon">▶️</span><div class="card-title">Contenedor</div><p>Instancia corriendo de una imagen. Ejemplo: el contenedor auth-service activo.</p></div>
+    <div class="card"><span class="card-icon">🧱</span><div class="card-title">Dockerfile</div><p>Receta para construir la imagen: instalar dependencias, copiar código y ejecutar Flask.</p></div>
+    <div class="card"><span class="card-icon">🕸️</span><div class="card-title">Compose</div><p>Archivo que levanta muchos contenedores juntos: servicios, bases, redes y volúmenes.</p></div>
+  </div>
+  <div class="concept">
+    <h3>¿Por qué no necesito instalar PostgreSQL local?</h3>
+    <p>Porque docker-compose levanta contenedores PostgreSQL usando la imagen <code>postgres:16</code>. Tu PC solo necesita Docker Desktop. Las bases viven dentro de contenedores separados: auth-db, products-db, inventory-db, orders-db y payments-db.</p>
+    <pre>Tu PC
+ └── Docker
+      ├── auth-db        PostgreSQL
+      ├── products-db    PostgreSQL
+      ├── inventory-db   PostgreSQL
+      ├── orders-db      PostgreSQL
+      └── payments-db    PostgreSQL</pre>
+  </div>
+  <div class="concept">
+    <h3>Dockerfile típico de tus servicios</h3>
+    <pre>FROM python:3.12-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY . .
+EXPOSE 5000
+CMD ["python", "app.py"]</pre>
+    <p>Esto dice: uso Python, creo carpeta de trabajo, instalo dependencias, copio código, expongo el puerto interno y arranco la app.</p>
+  </div>
+  <div class="concept">
+    <h3>Qué pasa si hago...</h3>
+    <div class="table-wrap"><table><thead><tr><th>Acción</th><th>Qué pasa</th></tr></thead><tbody>
+      <tr><td><code>docker compose up --build</code></td><td>Construye imágenes y levanta servicios + bases.</td></tr>
+      <tr><td><code>docker compose down</code></td><td>Apaga y elimina contenedores, pero conserva volúmenes si no usás <code>-v</code>.</td></tr>
+      <tr><td><code>docker compose down -v</code></td><td>Apaga todo y borra datos persistidos en las bases. Es como resetear la DB.</td></tr>
+      <tr><td><code>docker compose logs -f orders-service</code></td><td>Ves en vivo qué está haciendo el servicio de pedidos.</td></tr>
+      <tr><td>Pongo <code>localhost</code> dentro del compose</td><td>Puede fallar: dentro de un contenedor, localhost apunta a sí mismo, no a otro servicio.</td></tr>
+      <tr><td>Uso <code>products-service:5000</code></td><td>Funciona dentro de Docker porque Compose crea DNS interno por nombre de servicio.</td></tr>
+    </tbody></table></div>
+  </div>
+</section>
+
+<section id="jwt">
+  <div class="section-header"><span class="section-num amber">06</span><h2>JWT y seguridad</h2></div>
+  <div class="divider"></div>
+  <div class="concept">
+    <h3>¿Qué es JWT?</h3>
+    <p>JWT significa JSON Web Token. Es un token firmado que representa una identidad. En tu proyecto, auth-service lo crea cuando el usuario hace login. Después el cliente lo manda en cada request protegida.</p>
+    <pre>Authorization: Bearer eyJhbGciOiJIUzI1NiIs...</pre>
+  </div>
+  <div class="flow">
+    <div class="flow-node"><div class="flow-line"><div class="flow-dot"></div><div class="flow-connector"></div></div><div class="flow-content"><h4>1. Registro</h4><p>El usuario crea una cuenta con POST /auth/register. La password no se guarda directa; se guarda un hash.</p></div></div>
+    <div class="flow-node"><div class="flow-line"><div class="flow-dot"></div><div class="flow-connector"></div></div><div class="flow-content"><h4>2. Login</h4><p>El usuario envía email y password a POST /auth/login. Si son válidos, auth-service devuelve un JWT.</p></div></div>
+    <div class="flow-node"><div class="flow-line"><div class="flow-dot"></div><div class="flow-connector"></div></div><div class="flow-content"><h4>3. Request protegida</h4><p>El cliente manda el JWT en Authorization: Bearer &lt;TOKEN&gt;.</p></div></div>
+    <div class="flow-node"><div class="flow-line"><div class="flow-dot"></div></div><div class="flow-content"><h4>4. Validación local</h4><p>Cada servicio valida firma, expiración y algoritmo usando JWT_SECRET.</p></div></div>
+  </div>
+  <div class="two-col">
+    <div class="concept"><h3>¿Qué contiene el token?</h3><p>En tu proyecto contiene datos como <code>user_id</code>, <code>email</code> y <code>exp</code>. No debería guardar información sensible como password o tarjeta.</p></div>
+    <div class="concept"><h3>¿Qué significa firmado?</h3><p>Que el token tiene una firma generada con <code>JWT_SECRET</code>. Si alguien lo modifica, la firma deja de coincidir y el servicio lo rechaza.</p></div>
+  </div>
+  <div class="concept">
+    <h3>Endpoints públicos vs protegidos</h3>
+    <div class="table-wrap"><table><thead><tr><th>Servicio</th><th>Público</th><th>Protegido</th><th>Defensa</th></tr></thead><tbody>
+      <tr><td>auth-service</td><td>/auth/register, /auth/login, /health</td><td>/auth/me</td><td>Login y registro deben ser públicos porque todavía no existe token.</td></tr>
+      <tr><td>products-service</td><td>GET /products, GET /products/&lt;id&gt;, /health</td><td>POST, PUT, DELETE /products</td><td>El catálogo es público, pero modificar productos requiere JWT.</td></tr>
+      <tr><td>inventory-service</td><td>/health</td><td>Todos los endpoints de inventario</td><td>El stock es interno y sensible.</td></tr>
+      <tr><td>orders-service</td><td>/health</td><td>Todos los endpoints /orders</td><td>Los pedidos pertenecen al usuario autenticado.</td></tr>
+      <tr><td>payments-service</td><td>/health</td><td>Todos los endpoints /payments</td><td>Pagos y refunds son operaciones sensibles.</td></tr>
+    </tbody></table></div>
+  </div>
+  <div class="tip ok"><strong>Cómo defender los GET públicos de products:</strong><br>“En un e-commerce real, el catálogo puede verse sin login. Por eso GET /products y GET /products/&lt;id&gt; son públicos. Las operaciones que cambian estado —crear, actualizar o eliminar— sí requieren JWT.”</div>
+  <div class="tip warning"><strong>Qué mejorarías en producción:</strong><br>Usar HTTPS, secretos robustos, refresh tokens, roles/permisos, rotación de claves y no compartir JWT_SECRET plano entre todos los servicios si la arquitectura crece.</div>
+</section>
+
+<section id="rest">
+  <div class="section-header"><span class="section-num teal">07</span><h2>API REST, HTTP y JSON</h2></div>
+  <div class="divider"></div>
+  <div class="concept">
+    <h3>¿Qué es una API REST?</h3>
+    <p>Es una forma de exponer recursos usando HTTP. Los recursos son cosas del negocio: productos, pedidos, pagos, inventario. Se usan métodos HTTP para expresar intención.</p>
+  </div>
+  <div class="table-wrap"><table><thead><tr><th>Método</th><th>Uso</th><th>Ejemplo de tu proyecto</th><th>Modifica estado</th></tr></thead><tbody>
+    <tr><td>GET</td><td>Consultar</td><td>GET /products</td><td>No</td></tr>
+    <tr><td>POST</td><td>Crear o ejecutar acción</td><td>POST /orders, POST /payments</td><td>Sí</td></tr>
+    <tr><td>PUT</td><td>Actualizar/reemplazar</td><td>PUT /inventory/&lt;product_id&gt;</td><td>Sí</td></tr>
+    <tr><td>PATCH</td><td>Actualizar parcialmente</td><td>PATCH /orders/&lt;id&gt;/status</td><td>Sí</td></tr>
+    <tr><td>DELETE</td><td>Eliminar o desactivar</td><td>DELETE /products/&lt;id&gt;</td><td>Sí</td></tr>
+  </tbody></table></div>
+  <div class="concept">
+    <h3>Status codes importantes</h3>
+    <div class="table-wrap"><table><thead><tr><th>Código</th><th>Significa</th><th>Ejemplo</th></tr></thead><tbody>
+      <tr><td>200 OK</td><td>La request salió bien.</td><td>GET /orders devuelve pedidos.</td></tr>
+      <tr><td>201 Created</td><td>Se creó algo.</td><td>POST /products crea producto.</td></tr>
+      <tr><td>400 Bad Request</td><td>El cliente mandó datos inválidos.</td><td>Falta quantity o product_id.</td></tr>
+      <tr><td>401 Unauthorized</td><td>No hay token o es inválido.</td><td>Request sin Authorization.</td></tr>
+      <tr><td>404 Not Found</td><td>No existe el recurso.</td><td>Producto inexistente.</td></tr>
+      <tr><td>409 Conflict</td><td>Conflicto con el estado actual.</td><td>No hay stock suficiente.</td></tr>
+      <tr><td>402 Payment Required</td><td>Pago rechazado en el flujo.</td><td>force_reject=true.</td></tr>
+      <tr><td>500 Internal Server Error</td><td>Error inesperado interno.</td><td>Falla de DB no controlada.</td></tr>
+      <tr><td>503 Service Unavailable</td><td>Un servicio externo no disponible.</td><td>payments-service caído.</td></tr>
+    </tbody></table></div>
+  </div>
+  <div class="concept">
+    <h3>Request real en Thunder Client</h3>
+    <pre>POST http://localhost:5004/orders
+
+Headers:
+Authorization: Bearer &lt;TOKEN&gt;
+Content-Type: application/json
+
+Body JSON:
+{
+  "product_id": 1,
+  "quantity": 2
+}</pre>
+  </div>
+</section>
+
+<section id="flujo">
+  <div class="section-header"><span class="section-num red">08</span><h2>Flujo completo de creación de pedido</h2></div>
+  <div class="divider"></div>
+  <div class="flow">
+    <div class="flow-node"><div class="flow-line"><div class="flow-dot"></div><div class="flow-connector"></div></div><div class="flow-content"><h4>1. Cliente llama POST /orders</h4><p>Manda JWT, product_id y quantity.</p></div></div>
+    <div class="flow-node"><div class="flow-line"><div class="flow-dot"></div><div class="flow-connector"></div></div><div class="flow-content"><h4>2. orders-service valida JWT</h4><p>Extrae user_id del token para asociar el pedido al usuario.</p></div></div>
+    <div class="flow-node"><div class="flow-line"><div class="flow-dot"></div><div class="flow-connector"></div></div><div class="flow-content"><h4>3. Consulta products-service</h4><p>Hace GET /products/&lt;id&gt; para validar que el producto exista y obtener el precio.</p></div></div>
+    <div class="flow-node"><div class="flow-line"><div class="flow-dot"></div><div class="flow-connector"></div></div><div class="flow-content"><h4>4. Crea pedido local</h4><p>Guarda en orders_db con estado CREATED.</p></div></div>
+    <div class="flow-node"><div class="flow-line"><div class="flow-dot"></div><div class="flow-connector"></div></div><div class="flow-content"><h4>5. Reserva stock</h4><p>Llama POST /inventory/reserve. Si no hay stock, marca STOCK_FAILED y devuelve 409.</p></div></div>
+    <div class="flow-node"><div class="flow-line"><div class="flow-dot"></div><div class="flow-connector"></div></div><div class="flow-content"><h4>6. Calcula total</h4><p>Multiplica precio por cantidad usando Decimal para evitar errores de dinero.</p></div></div>
+    <div class="flow-node"><div class="flow-line"><div class="flow-dot"></div><div class="flow-connector"></div></div><div class="flow-content"><h4>7. Solicita pago</h4><p>Llama POST /payments. Si aprueba, marca PAID.</p></div></div>
+    <div class="flow-node"><div class="flow-line"><div class="flow-dot"></div></div><div class="flow-content"><h4>8. Si pago falla</h4><p>Libera stock reservado y marca PAYMENT_FAILED. Eso es compensación.</p></div></div>
+  </div>
+  <div class="concept"><h3>Estados del pedido</h3><p><span class="pill purple">CREATED</span><span class="pill ok">STOCK_RESERVED</span><span class="pill ok">PAID</span><span class="pill warn">STOCK_FAILED</span><span class="pill red">PAYMENT_FAILED</span><span class="pill red">CANCELLED</span></p></div>
+</section>
+
+<section id="errores">
+  <div class="section-header"><span class="section-num amber">09</span><h2>Errores, resiliencia y circuit breaker</h2></div>
+  <div class="divider"></div>
+  <div class="concept">
+    <h3>¿Qué significa “fallar con gracia”?</h3>
+    <p>Significa que el sistema no explota con un traceback ni deja datos incoherentes. Responde con JSON claro, usa status codes adecuados, registra logs y, si puede, compensa la operación.</p>
+  </div>
+  <div class="card-grid">
+    <div class="card"><span class="card-icon">⏱️</span><div class="card-title">Timeout</div><p>No espera infinito a otro servicio. Si no responde en pocos segundos, se corta.</p></div>
+    <div class="card"><span class="card-icon">🔁</span><div class="card-title">Retry</div><p>Intenta de nuevo una cantidad limitada de veces ante fallas técnicas.</p></div>
+    <div class="card"><span class="card-icon">⚡</span><div class="card-title">Circuit Breaker</div><p>Si un servicio falla varias veces, corta llamadas temporalmente para no saturar.</p></div>
+    <div class="card"><span class="card-icon">↩️</span><div class="card-title">Compensación</div><p>Si el pago falla luego de reservar stock, se llama a release para devolver el stock.</p></div>
+  </div>
+  <div class="concept">
+    <h3>Circuit breaker explicado simple</h3>
+    <ul>
+      <li><strong>CLOSED:</strong> todo normal, se permiten llamadas.</li>
+      <li><strong>OPEN:</strong> el servicio falló mucho; se bloquean llamadas por un tiempo.</li>
+      <li><strong>HALF_OPEN:</strong> después de esperar, se prueba una llamada para ver si volvió.</li>
+      <li>Solo cuenta fallas técnicas: timeouts, excepciones HTTP o respuestas 5xx.</li>
+      <li>No cuenta errores de negocio como stock insuficiente o pago rechazado.</li>
+    </ul>
+  </div>
+  <div class="concept">
+    <h3>Qué pasa si hago...</h3>
+    <div class="table-wrap"><table><thead><tr><th>Caso</th><th>Resultado esperado</th><th>Por qué está bien</th></tr></thead><tbody>
+      <tr><td>Creo pedido sin token</td><td>401 Unauthorized</td><td>orders-service protege /orders.</td></tr>
+      <tr><td>Pido cantidad 999 sin stock</td><td>409 INSUFFICIENT_STOCK</td><td>Es un conflicto de negocio, no una caída del sistema.</td></tr>
+      <tr><td>Uso force_reject=true</td><td>402 Payment Required y PAYMENT_FAILED</td><td>Simula rechazo de pago y libera stock.</td></tr>
+      <tr><td>payments-service está caído</td><td>503 Service Unavailable</td><td>orders-service reintenta, compensa y responde controlado.</td></tr>
+      <tr><td>products-service devuelve 404</td><td>Producto no encontrado</td><td>No se crea pedido para un producto inexistente.</td></tr>
+      <tr><td>La DB tarda en arrancar</td><td>init_db reintenta conexión</td><td>Evita fallar por timing de Docker al iniciar.</td></tr>
+    </tbody></table></div>
+  </div>
+</section>
+
+<section id="demo">
+  <div class="section-header"><span class="section-num blue">10</span><h2>Guía de demo con Thunder Client o curl</h2></div>
+  <div class="divider"></div>
+  <div class="concept"><h3>1. Levantar todo</h3><pre>cp .env.example .env
+# editar JWT_SECRET si querés
+docker compose up --build</pre></div>
+  <div class="concept"><h3>2. Probar health checks</h3><pre>GET http://localhost:5001/health
+GET http://localhost:5002/health
+GET http://localhost:5003/health
+GET http://localhost:5004/health
+GET http://localhost:5005/health</pre></div>
+  <div class="concept"><h3>3. Registro y login</h3><pre>POST http://localhost:5001/auth/register
+Content-Type: application/json
+
+{
+  "email": "vale@example.com",
+  "password": "123456"
+}
+
+POST http://localhost:5001/auth/login
+Content-Type: application/json
+
+{
+  "email": "vale@example.com",
+  "password": "123456"
+}</pre><p>Copiá el token devuelto y usalo en Authorization.</p></div>
+  <div class="concept"><h3>4. Crear producto</h3><pre>POST http://localhost:5002/products
+Authorization: Bearer &lt;TOKEN&gt;
+Content-Type: application/json
+
+{
+  "name": "Auriculares",
+  "description": "Auriculares inalámbricos",
+  "price": 35.99
+}</pre></div>
+  <div class="concept"><h3>5. Cargar stock</h3><pre>PUT http://localhost:5003/inventory/1
+Authorization: Bearer &lt;TOKEN&gt;
+Content-Type: application/json
+
+{
+  "available_stock": 20
+}</pre></div>
+  <div class="concept"><h3>6. Crear pedido exitoso</h3><pre>POST http://localhost:5004/orders
+Authorization: Bearer &lt;TOKEN&gt;
+Content-Type: application/json
+
+{
+  "product_id": 1,
+  "quantity": 2
+}</pre></div>
+  <div class="concept"><h3>7. Probar errores defendibles</h3><pre>// Stock insuficiente
+POST http://localhost:5004/orders
+Authorization: Bearer &lt;TOKEN&gt;
+Content-Type: application/json
+
+{
+  "product_id": 1,
+  "quantity": 999
+}
+
+// Pago rechazado
+POST http://localhost:5004/orders
+Authorization: Bearer &lt;TOKEN&gt;
+Content-Type: application/json
+
+{
+  "product_id": 1,
+  "quantity": 2,
+  "force_reject": true
+}</pre></div>
+</section>
+
+<section id="preguntas">
+  <div class="section-header"><span class="section-num">11</span><h2>Preguntas técnicas que pueden hacerte</h2></div>
+  <div class="divider"></div>
+  <div class="tip"><strong>Tip:</strong> Hacé click en cada pregunta para ver la respuesta. Practicá responderlas en voz alta.</div>
+  <div class="q-grid" id="questions-container"></div>
+</section>
+
+<section id="checklist">
+  <div class="section-header"><span class="section-num red">12</span><h2>Checklist final antes de presentar</h2></div>
+  <div class="divider"></div>
+  <div class="checklist">
+    <div class="check-item"><div class="check-box" onclick="toggleCheck(this)"></div><div class="check-label"><strong>docker compose up --build funciona</strong>Levanta los 5 servicios y las 5 bases sin instalar PostgreSQL local.</div></div>
+    <div class="check-item"><div class="check-box" onclick="toggleCheck(this)"></div><div class="check-label"><strong>El .env real no se entrega</strong>Se entrega .env.example y .gitignore ignora .env.</div></div>
+    <div class="check-item"><div class="check-box" onclick="toggleCheck(this)"></div><div class="check-label"><strong>Podés obtener token</strong>POST /auth/register y POST /auth/login funcionan.</div></div>
+    <div class="check-item"><div class="check-box" onclick="toggleCheck(this)"></div><div class="check-label"><strong>Podés crear producto</strong>POST /products con Authorization Bearer funciona.</div></div>
+    <div class="check-item"><div class="check-box" onclick="toggleCheck(this)"></div><div class="check-label"><strong>Podés cargar stock</strong>PUT /inventory/1 con available_stock funciona.</div></div>
+    <div class="check-item"><div class="check-box" onclick="toggleCheck(this)"></div><div class="check-label"><strong>Podés crear pedido exitoso</strong>POST /orders crea pedido, reserva stock y aprueba pago.</div></div>
+    <div class="check-item"><div class="check-box" onclick="toggleCheck(this)"></div><div class="check-label"><strong>Podés demostrar error</strong>quantity 999 devuelve stock insuficiente y force_reject devuelve pago rechazado.</div></div>
+    <div class="check-item"><div class="check-box" onclick="toggleCheck(this)"></div><div class="check-label"><strong>Sabés defender los GET públicos</strong>Catálogo público; escrituras protegidas.</div></div>
+    <div class="check-item"><div class="check-box" onclick="toggleCheck(this)"></div><div class="check-label"><strong>Sabés explicar Circuit Breaker</strong>Closed, Open, Half-open, y por qué no cuenta errores de negocio.</div></div>
+  </div>
+  <div class="tip ok"><strong>Cierre recomendado:</strong><br>“Mi proyecto cumple el challenge porque divide el Mamut en servicios autónomos, con APIs REST, JWT, DB privada, Docker por servicio, compose, variables de entorno y manejo de fallos.”</div>
+</section>
+
+</main>
+<footer>Challenge 7 — E-commerce Microservicios // Flask + REST + JWT + Docker + PostgreSQL</footer>
+<script>
+const questions = [
+  {cat:'Microservicios', difficulty:'easy', q:'¿Qué es un microservicio?', a:'Es una aplicación pequeña e independiente que resuelve una responsabilidad específica del negocio. Tiene API propia, datos propios y puede correr/desplegarse de forma separada.'},
+  {cat:'Microservicios', difficulty:'medium', q:'¿Cuál es la diferencia entre microservicio y módulo?', a:'Un módulo es una separación interna dentro de una misma aplicación. Un microservicio es una aplicación independiente que se comunica por red y normalmente tiene su propia base de datos.'},
+  {cat:'Microservicios', difficulty:'medium', q:'¿Por qué separaste en auth, products, inventory, orders y payments?', a:'Porque son dominios de negocio distintos. Auth gestiona identidad, products catálogo, inventory stock, orders flujo de compra y payments pagos simulados.'},
+  {cat:'Microservicios', difficulty:'hard', q:'¿Cuál es la desventaja de usar microservicios?', a:'Aumenta la complejidad: llamadas por red, Docker, configuración, logs distribuidos, fallas parciales y seguridad entre servicios.'},
+  {cat:'Microservicios', difficulty:'hard', q:'¿Por qué no compartir una sola base de datos?', a:'Porque acopla los servicios. Si orders lee products_db directo, rompe la independencia. La comunicación debe ser por API o eventos.'},
+  {cat:'Arquitectura', difficulty:'easy', q:'¿Qué hace orders-service?', a:'Coordina la compra: valida producto, crea pedido, reserva stock, calcula total, solicita pago y compensa si algo falla.'},
+  {cat:'Arquitectura', difficulty:'medium', q:'¿orders-service es un monolito escondido?', a:'No, porque no contiene la lógica interna de productos, stock o pagos. Solo orquesta el caso de uso de pedido llamando APIs externas.'},
+  {cat:'Arquitectura', difficulty:'medium', q:'¿Qué significa “responsabilidad única”?', a:'Que cada servicio tiene un objetivo principal. Por ejemplo, inventory-service no procesa pagos; solo maneja stock.'},
+  {cat:'Arquitectura', difficulty:'hard', q:'¿Qué mejorarías si el sistema crece?', a:'Agregar API Gateway, roles, métricas, trazas distribuidas, colas de eventos, migraciones de DB, CI/CD y observabilidad centralizada.'},
+  {cat:'Docker', difficulty:'easy', q:'¿Qué es Docker?', a:'Una herramienta para empaquetar y ejecutar aplicaciones en contenedores, con sus dependencias y configuración aisladas.'},
+  {cat:'Docker', difficulty:'easy', q:'¿Qué es un Dockerfile?', a:'Es la receta que indica cómo construir la imagen de un servicio: base, dependencias, archivos copiados y comando de arranque.'},
+  {cat:'Docker', difficulty:'medium', q:'¿Qué diferencia hay entre imagen y contenedor?', a:'La imagen es la plantilla construida. El contenedor es una instancia corriendo de esa imagen.'},
+  {cat:'Docker', difficulty:'medium', q:'¿Para qué sirve docker compose?', a:'Para levantar varios contenedores juntos: microservicios, bases, redes y volúmenes, usando un solo archivo docker-compose.yml.'},
+  {cat:'Docker', difficulty:'medium', q:'¿Por qué dentro de Docker se usa products-service y no localhost?', a:'Porque localhost dentro de un contenedor apunta al propio contenedor. Compose crea DNS interno y permite llamar por nombre de servicio.'},
+  {cat:'Docker', difficulty:'hard', q:'¿Qué pasa si hago docker compose down -v?', a:'Se eliminan contenedores y volúmenes. En tu caso, se borran los datos persistidos de PostgreSQL y las bases se reinician.'},
+  {cat:'Docker', difficulty:'hard', q:'¿depends_on garantiza que PostgreSQL esté listo?', a:'No completamente. Garantiza que el contenedor exista/arranque antes, pero la DB puede tardar. Por eso tu init_db reintenta conexión.'},
+  {cat:'JWT', difficulty:'easy', q:'¿Qué es JWT?', a:'Un token firmado que representa la identidad del usuario. El cliente lo manda en Authorization: Bearer <TOKEN> para acceder a endpoints protegidos.'},
+  {cat:'JWT', difficulty:'medium', q:'¿Por qué auth/login es público?', a:'Porque antes de hacer login el usuario todavía no tiene token. Login existe justamente para emitirlo.'},
+  {cat:'JWT', difficulty:'medium', q:'¿Qué pasa si mando un token inválido?', a:'El servicio devuelve 401 Unauthorized con un JSON indicando token faltante o inválido.'},
+  {cat:'JWT', difficulty:'medium', q:'¿Qué contiene tu JWT?', a:'Contiene user_id, email y exp. No contiene password ni datos sensibles.'},
+  {cat:'JWT', difficulty:'hard', q:'¿Por qué cada servicio valida el JWT localmente?', a:'Para no tener que llamar a auth-service en cada request. Si todos conocen el secreto, pueden verificar firma y expiración directamente.'},
+  {cat:'JWT', difficulty:'hard', q:'¿Qué riesgo tiene compartir JWT_SECRET entre servicios?', a:'Si un servicio se compromete, el secreto podría filtrarse. En producción se podrían usar claves asimétricas, rotación y gestión segura de secretos.'},
+  {cat:'REST', difficulty:'easy', q:'¿Para qué sirve GET?', a:'Para consultar datos sin modificar el estado. Ejemplo: GET /products lista productos.'},
+  {cat:'REST', difficulty:'easy', q:'¿Para qué sirve POST?', a:'Para crear recursos o ejecutar acciones. Ejemplo: POST /orders crea un pedido.'},
+  {cat:'REST', difficulty:'medium', q:'¿Por qué no usar GET para crear un pedido?', a:'Porque GET debe ser seguro y de lectura. Crear un pedido modifica datos, entonces corresponde POST.'},
+  {cat:'REST', difficulty:'medium', q:'¿Por qué DELETE /products hace baja lógica?', a:'Porque en vez de borrar físicamente, marca active=false. Así conserva historial y evita perder información.'},
+  {cat:'REST', difficulty:'hard', q:'¿Qué significa que una API sea RESTful?', a:'Que usa recursos, métodos HTTP correctos, status codes adecuados, JSON y una interfaz clara y predecible.'},
+  {cat:'Bases de datos', difficulty:'easy', q:'¿Cuántas bases tiene tu proyecto?', a:'Cinco: auth_db, products_db, inventory_db, orders_db y payments_db.'},
+  {cat:'Bases de datos', difficulty:'medium', q:'¿Por qué product_id en orders no tiene foreign key a products_db?', a:'Porque sería una relación entre bases de servicios distintos. En microservicios se usa referencia lógica y validación por API.'},
+  {cat:'Bases de datos', difficulty:'medium', q:'¿Qué guarda orders_db?', a:'Guarda datos propios del pedido: user_id, product_id como referencia lógica, quantity, total_amount, status y created_at.'},
+  {cat:'Bases de datos', difficulty:'hard', q:'¿Cómo se mantiene consistencia sin transacción global?', a:'Con compensación. Por ejemplo, si se reservó stock pero falla el pago, se llama a inventory/release y el pedido queda PAYMENT_FAILED.'},
+  {cat:'Flujo', difficulty:'easy', q:'¿Cuál es el flujo feliz de compra?', a:'Login -> crear producto -> cargar stock -> crear pedido -> reservar stock -> procesar pago -> pedido PAID.'},
+  {cat:'Flujo', difficulty:'medium', q:'¿Qué pasa si no hay stock?', a:'inventory-service devuelve 409 INSUFFICIENT_STOCK y orders-service marca el pedido como STOCK_FAILED.'},
+  {cat:'Flujo', difficulty:'medium', q:'¿Qué pasa si el pago se rechaza?', a:'payments-service devuelve status REJECTED, orders-service libera el stock reservado y marca PAYMENT_FAILED.'},
+  {cat:'Flujo', difficulty:'hard', q:'¿Por qué se crea el pedido antes de reservar stock?', a:'Para tener un registro del intento y poder actualizar su estado según avance el flujo: CREATED, STOCK_RESERVED, PAID o fallido.'},
+  {cat:'Errores', difficulty:'easy', q:'¿Qué es manejo de errores con gracia?', a:'Responder con JSON claro y status code correcto, sin exponer tracebacks ni dejar el sistema inconsistente.'},
+  {cat:'Errores', difficulty:'medium', q:'¿Qué es retry?', a:'Reintentar una llamada que falló por una razón técnica, pero de forma limitada para no saturar el sistema.'},
+  {cat:'Errores', difficulty:'medium', q:'¿Qué es timeout?', a:'Un límite de espera para una llamada externa. Evita que orders-service quede colgado esperando para siempre.'},
+  {cat:'Errores', difficulty:'hard', q:'¿Qué es circuit breaker?', a:'Un patrón que corta temporalmente llamadas a un servicio que falla muchas veces. Tiene estados CLOSED, OPEN y HALF_OPEN.'},
+  {cat:'Errores', difficulty:'hard', q:'¿Por qué stock insuficiente no abre el circuit breaker?', a:'Porque no es una falla técnica. Es una respuesta esperada del negocio. El circuit breaker cuenta fallas como timeout, 5xx o excepción HTTP.'},
+  {cat:'Seguridad', difficulty:'medium', q:'¿Por qué /health es público?', a:'Porque se usa para verificar si el contenedor está vivo. No expone datos sensibles ni modifica estado.'},
+  {cat:'Seguridad', difficulty:'medium', q:'¿Cómo defendés GET /products público?', a:'Es el catálogo público de un e-commerce. Leer productos no requiere login, pero crear, modificar o eliminar sí requiere JWT.'},
+  {cat:'Seguridad', difficulty:'hard', q:'¿Qué sería mejor que un solo JWT_SECRET en producción?', a:'Usar claves asimétricas, secretos gestionados por vault, rotación de claves, scopes/roles y HTTPS obligatorio.'},
+  {cat:'Demo', difficulty:'easy', q:'¿Qué comando levanta todo?', a:'docker compose up --build'},
+  {cat:'Demo', difficulty:'easy', q:'¿Qué herramienta puedo usar además de curl?', a:'Thunder Client, Postman o Insomnia. En Headers ponés Authorization y Content-Type; en Body ponés JSON.'},
+  {cat:'Demo', difficulty:'medium', q:'¿Cómo demostrás que las DBs son independientes?', a:'Mostrando docker-compose.yml: cada servicio tiene su propio contenedor postgres y su DATABASE_URL propia.'},
+  {cat:'Demo', difficulty:'medium', q:'¿Cómo demostrás que hay comunicación entre servicios?', a:'Creando un pedido y mostrando logs de orders-service, donde se ven llamadas a products, inventory y payments.'},
+  {cat:'Demo', difficulty:'hard', q:'¿Cómo probarías resiliencia?', a:'Apagando payments-service o forzando rechazo de pago. El sistema debe responder controlado y liberar stock.'}
+];
+function renderQuestions(){
+  const c=document.getElementById('questions-container');
+  const by={};
+  questions.forEach((q,i)=>{ if(!by[q.cat]) by[q.cat]=[]; by[q.cat].push({...q,idx:i}); });
+  let html=''; let n=1;
+  for(const [cat,qs] of Object.entries(by)){
+    html += `<div class="q-category">${cat}</div>`;
+    qs.forEach(q=>{
+      const label=q.difficulty==='easy'?'fácil':q.difficulty==='medium'?'medio':'difícil';
+      html += `<div class="q-item" onclick="toggleQ(this)"><div class="q-num">${String(n).padStart(2,'0')}</div><div style="flex:1"><div class="q-text">${q.q}</div><div class="q-answer">${q.a}</div></div><div class="q-difficulty ${q.difficulty}">${label}</div></div>`;
+      n++;
+    });
+  }
+  c.innerHTML=html;
+}
+function toggleQ(el){el.classList.toggle('open');}
+function toggleCheck(el){el.classList.toggle('checked');el.textContent=el.classList.contains('checked')?'✓':'';}
+const navLinks=document.querySelectorAll('nav a');
+const sections=document.querySelectorAll('section');
+window.addEventListener('scroll',()=>{
+  let current='';
+  sections.forEach(s=>{ if(window.scrollY>=s.offsetTop-130) current=s.id; });
+  navLinks.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+current));
+});
+renderQuestions();
+</script>
+</body>
+</html>

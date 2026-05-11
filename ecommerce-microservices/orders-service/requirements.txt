@@ -1,0 +1,12 @@
+# Framework HTTP para exponer la API REST.
+Flask
+# Driver PostgreSQL usado por database.py.
+psycopg2-binary
+# Libreria para validar JSON Web Tokens.
+PyJWT
+# Utilidades comunes de Werkzeug incluidas por Flask.
+Werkzeug
+# Cliente HTTP usado para llamar products, inventory y payments.
+requests
+# Carga variables desde .env en desarrollo local.
+python-dotenv

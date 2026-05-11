@@ -1,0 +1,13 @@
+# Nunca versionar secretos locales ni passwords reales.
+.env
+# Cache de bytecode Python generado por ejecuciones locales.
+__pycache__/
+# Archivos compilados de Python.
+*.pyc
+# Entornos virtuales locales.
+.venv/
+venv/
+# Cache de pruebas si se agrega pytest.
+.pytest_cache/
+# Logs locales generados durante pruebas manuales.
+*.log

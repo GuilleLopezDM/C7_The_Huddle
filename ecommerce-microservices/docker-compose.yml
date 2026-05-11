@@ -1,0 +1,125 @@
+# Compose levanta todos los microservicios Flask y sus bases PostgreSQL privadas.
+services:
+  # Servicio responsable de registro, login y emision de JWT.
+  auth-service:
+    # Construye la imagen desde su carpeta y Dockerfile propios.
+    build: ./auth-service
+    # Expone Flask localmente en localhost:5001.
+    ports:
+      - "5001:5000"
+    # Configuracion sensible inyectada desde .env.
+    environment:
+      JWT_SECRET: ${JWT_SECRET}
+      DATABASE_URL: postgresql://${AUTH_DB_USER}:${AUTH_DB_PASSWORD}@auth-db:5432/${AUTH_DB_NAME}
+    # Asegura que el contenedor de base exista antes del servicio.
+    depends_on:
+      - auth-db
+
+  # Base privada de auth-service.
+  auth-db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ${AUTH_DB_NAME}
+      POSTGRES_USER: ${AUTH_DB_USER}
+      POSTGRES_PASSWORD: ${AUTH_DB_PASSWORD}
+    volumes:
+      - auth-db-data:/var/lib/postgresql/data
+
+  # Servicio de catalogo de productos.
+  products-service:
+    build: ./products-service
+    ports:
+      - "5002:5000"
+    environment:
+      JWT_SECRET: ${JWT_SECRET}
+      DATABASE_URL: postgresql://${PRODUCTS_DB_USER}:${PRODUCTS_DB_PASSWORD}@products-db:5432/${PRODUCTS_DB_NAME}
+    depends_on:
+      - products-db
+
+  # Base privada de products-service.
+  products-db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ${PRODUCTS_DB_NAME}
+      POSTGRES_USER: ${PRODUCTS_DB_USER}
+      POSTGRES_PASSWORD: ${PRODUCTS_DB_PASSWORD}
+    volumes:
+      - products-db-data:/var/lib/postgresql/data
+
+  # Servicio que administra stock disponible y reservado.
+  inventory-service:
+    build: ./inventory-service
+    ports:
+      - "5003:5000"
+    environment:
+      JWT_SECRET: ${JWT_SECRET}
+      DATABASE_URL: postgresql://${INVENTORY_DB_USER}:${INVENTORY_DB_PASSWORD}@inventory-db:5432/${INVENTORY_DB_NAME}
+    depends_on:
+      - inventory-db
+
+  # Base privada de inventory-service.
+  inventory-db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ${INVENTORY_DB_NAME}
+      POSTGRES_USER: ${INVENTORY_DB_USER}
+      POSTGRES_PASSWORD: ${INVENTORY_DB_PASSWORD}
+    volumes:
+      - inventory-db-data:/var/lib/postgresql/data
+
+  # Servicio orquestador del flujo de compra.
+  orders-service:
+    build: ./orders-service
+    ports:
+      - "5004:5000"
+    environment:
+      JWT_SECRET: ${JWT_SECRET}
+      DATABASE_URL: postgresql://${ORDERS_DB_USER}:${ORDERS_DB_PASSWORD}@orders-db:5432/${ORDERS_DB_NAME}
+      PRODUCTS_SERVICE_URL: ${PRODUCTS_SERVICE_URL}
+      INVENTORY_SERVICE_URL: ${INVENTORY_SERVICE_URL}
+      PAYMENTS_SERVICE_URL: ${PAYMENTS_SERVICE_URL}
+    # Orders necesita su base y tambien las APIs de catalogo, inventario y pagos.
+    depends_on:
+      - orders-db
+      - products-service
+      - inventory-service
+      - payments-service
+
+  # Base privada de orders-service.
+  orders-db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ${ORDERS_DB_NAME}
+      POSTGRES_USER: ${ORDERS_DB_USER}
+      POSTGRES_PASSWORD: ${ORDERS_DB_PASSWORD}
+    volumes:
+      - orders-db-data:/var/lib/postgresql/data
+
+  # Servicio que simula cobros y reembolsos.
+  payments-service:
+    build: ./payments-service
+    ports:
+      - "5005:5000"
+    environment:
+      JWT_SECRET: ${JWT_SECRET}
+      DATABASE_URL: postgresql://${PAYMENTS_DB_USER}:${PAYMENTS_DB_PASSWORD}@payments-db:5432/${PAYMENTS_DB_NAME}
+    depends_on:
+      - payments-db
+
+  # Base privada de payments-service.
+  payments-db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ${PAYMENTS_DB_NAME}
+      POSTGRES_USER: ${PAYMENTS_DB_USER}
+      POSTGRES_PASSWORD: ${PAYMENTS_DB_PASSWORD}
+    volumes:
+      - payments-db-data:/var/lib/postgresql/data
+
+# Volumenes nombrados para persistir datos entre reinicios de contenedores.
+volumes:
+  auth-db-data:
+  products-db-data:
+  inventory-db-data:
+  orders-db-data:
+  payments-db-data:

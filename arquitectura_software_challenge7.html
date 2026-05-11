@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arquitectura de Software — Pensar antes de codear</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --border: #2a2a3d;
+    --accent: #7c6af7;
+    --accent2: #3ecfb0;
+    --accent3: #f76a6a;
+    --accent4: #f7a94a;
+    --blue: #82aaff;
+    --text: #e8e8f0;
+    --muted: #8585ad;
+    --mono: 'Space Mono', monospace;
+    --sans: 'Syne', sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.7; }
+  .hero { padding: 80px 40px 60px; border-bottom: 1px solid var(--border); position: relative; overflow: hidden; }
+  .hero::before { content: ''; position: absolute; top: -100px; left: -100px; width: 520px; height: 520px; background: radial-gradient(circle, rgba(124,106,247,0.17) 0%, transparent 70%); pointer-events: none; }
+  .hero::after { content: ''; position: absolute; bottom: -90px; right: -90px; width: 430px; height: 430px; background: radial-gradient(circle, rgba(62,207,176,0.12) 0%, transparent 70%); pointer-events: none; }
+  .hero-label { font-family: var(--mono); font-size: 11px; color: var(--accent); letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 16px; position:relative; }
+  .hero h1 { font-size: clamp(36px, 5vw, 66px); font-weight: 800; line-height: 1.05; margin-bottom: 20px; letter-spacing: -0.02em; position: relative; }
+  .hero h1 span { color: var(--accent); }
+  .hero-sub { color: var(--muted); max-width: 800px; font-family: var(--mono); font-size: 13px; position: relative; }
+  .badges { display: flex; gap: 10px; margin-top: 28px; flex-wrap: wrap; position: relative; }
+  .badge { font-family: var(--mono); font-size: 11px; padding: 5px 12px; border-radius: 4px; border: 1px solid; }
+  .badge-purple { color: var(--accent); border-color: var(--accent); background: rgba(124,106,247,0.08); }
+  .badge-teal { color: var(--accent2); border-color: var(--accent2); background: rgba(62,207,176,0.08); }
+  .badge-red { color: var(--accent3); border-color: var(--accent3); background: rgba(247,106,106,0.08); }
+  .badge-amber { color: var(--accent4); border-color: var(--accent4); background: rgba(247,169,74,0.08); }
+  nav { position: sticky; top: 0; z-index: 100; background: rgba(10,10,15,0.95); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 0 40px; display: flex; overflow-x: auto; }
+  nav a { font-family: var(--mono); font-size: 12px; color: var(--muted); text-decoration: none; padding: 16px 20px; border-bottom: 2px solid transparent; white-space: nowrap; transition: color 0.2s, border-color 0.2s; }
+  nav a:hover { color: var(--text); }
+  nav a.active { color: var(--accent); border-bottom-color: var(--accent); }
+  main { max-width: 1100px; margin: 0 auto; padding: 60px 40px; }
+  section { margin-bottom: 80px; }
+  .section-header { display: flex; align-items: center; gap: 16px; margin-bottom: 36px; }
+  .section-num { font-family: var(--mono); font-size: 11px; color: var(--accent); background: rgba(124,106,247,0.1); border: 1px solid rgba(124,106,247,0.3); padding: 4px 10px; border-radius: 4px; letter-spacing: 0.1em; }
+  .section-num.teal { color: var(--accent2); background: rgba(62,207,176,0.1); border-color: rgba(62,207,176,0.3); }
+  .section-num.red { color: var(--accent3); background: rgba(247,106,106,0.1); border-color: rgba(247,106,106,0.3); }
+  .section-num.amber { color: var(--accent4); background: rgba(247,169,74,0.1); border-color: rgba(247,169,74,0.3); }
+  h2 { font-size: 28px; font-weight: 700; letter-spacing: -0.01em; }
+  .divider { height: 1px; background: linear-gradient(90deg, var(--accent) 0%, transparent 100%); margin-bottom: 36px; opacity: 0.3; }
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 24px; transition: border-color 0.2s, transform 0.2s; }
+  .card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .card-icon { font-size: 24px; margin-bottom: 12px; display: block; }
+  .card-title { font-size: 14px; font-weight: 700; margin-bottom: 12px; color: var(--text); }
+  .card p { font-size: 13px; color: var(--muted); line-height: 1.7; font-family: var(--mono); }
+  .concept { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 28px 32px; margin-bottom: 20px; }
+  .concept h3 { font-size: 18px; font-weight: 700; margin-bottom: 12px; color: var(--text); }
+  .concept p { font-size: 14px; color: var(--muted); margin-bottom: 14px; line-height: 1.8; font-family: var(--mono); }
+  .concept ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .concept ul li { font-size: 13px; font-family: var(--mono); color: var(--muted); padding-left: 20px; position: relative; }
+  .concept ul li::before { content: '→'; position: absolute; left: 0; color: var(--accent); }
+  .tip { background: rgba(124,106,247,0.07); border: 1px solid rgba(124,106,247,0.25); border-radius: 8px; padding: 16px 20px; font-size: 13px; font-family: var(--mono); color: var(--muted); margin: 20px 0; }
+  .tip strong { color: var(--accent); }
+  pre { background: #0d0d14; border: 1px solid var(--border); border-radius: 8px; padding: 20px 24px; overflow-x: auto; margin: 16px 0; font-family: var(--mono); font-size: 12px; line-height: 1.7; color: var(--text); }
+  .str { color: #c3e88d; } .cm { color: #546e7a; font-style: italic; } .num { color: #f78c6c; } .key { color: #82aaff; } .warn { color: #f7a94a; }
+  .arch-flow { display: flex; flex-direction: column; gap: 0; max-width: 860px; margin: 0 auto; }
+  .arch-node { display: flex; align-items: flex-start; gap: 20px; }
+  .arch-line { display: flex; flex-direction: column; align-items: center; padding-top: 4px; }
+  .arch-dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; border: 2px solid; }
+  .arch-connector { width: 2px; flex: 1; min-height: 28px; background: var(--border); }
+  .arch-content { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px 20px; margin-bottom: 8px; flex: 1; }
+  .arch-content h4 { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+  .arch-content p { font-size: 12px; color: var(--muted); font-family: var(--mono); }
+  .service-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:14px; }
+  .service-card { border:1px solid var(--border); background:var(--surface); border-radius:10px; padding:18px; }
+  .service-card h4 { font-size:14px; margin-bottom:8px; }
+  .service-card p { color:var(--muted); font-family:var(--mono); font-size:12px; margin-bottom:10px; }
+  .service-card code { color:var(--accent2); font-family:var(--mono); font-size:12px; line-height:1.7; }
+  .skills-table { width: 100%; border-collapse: collapse; }
+  .skills-table th { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); text-align: left; padding: 10px 16px; border-bottom: 1px solid var(--border); }
+  .skills-table td { padding: 12px 16px; border-bottom: 1px solid rgba(42,42,61,0.5); font-size: 13px; font-family: var(--mono); vertical-align: top; }
+  .skills-table tr:hover td { background: var(--surface); }
+  .skill-name { color: var(--text); font-weight: 700; }
+  .skill-desc { color: var(--muted); }
+  .stars { color: var(--accent4); letter-spacing: 2px; white-space: nowrap; }
+  .checklist { display: flex; flex-direction: column; gap: 10px; }
+  .check-item { display: flex; gap: 14px; align-items: flex-start; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px 18px; }
+  .check-box { width: 18px; height: 18px; border: 2px solid var(--accent); border-radius: 4px; flex-shrink: 0; margin-top: 2px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 12px; transition: background 0.15s; }
+  .check-box.checked { background: var(--accent); color: white; }
+  .check-label { font-size: 13px; font-family: var(--mono); color: var(--muted); }
+  .check-label strong { color: var(--text); display: block; margin-bottom: 2px; }
+  .q-grid { display: flex; flex-direction: column; gap: 0; }
+  .q-category { font-family: var(--mono); font-size: 11px; color: var(--accent); letter-spacing: 0.1em; text-transform: uppercase; padding: 24px 0 10px; border-bottom: 1px solid var(--border); margin-bottom: 4px; }
+  .q-item { display: flex; gap: 16px; border-bottom: 1px solid var(--border); cursor: pointer; transition: background 0.15s; border-radius: 6px; padding: 14px 16px; }
+  .q-item:hover { background: var(--surface); }
+  .q-num { font-family: var(--mono); font-size: 11px; color: var(--accent); min-width: 32px; padding-top: 2px; }
+  .q-text { font-size: 14px; color: var(--text); flex: 1; }
+  .q-answer { display: none; font-size: 13px; color: var(--muted); font-family: var(--mono); line-height: 1.7; margin-top: 10px; padding: 14px 16px; background: var(--surface2); border-left: 2px solid var(--accent); border-radius: 0 6px 6px 0; }
+  .q-item.open .q-answer { display: block; }
+  .q-difficulty { font-family: var(--mono); font-size: 10px; padding: 3px 8px; border-radius: 3px; height: fit-content; margin-top: 3px; white-space: nowrap; }
+  .easy { background: rgba(62,207,176,0.12); color: var(--accent2); }
+  .medium { background: rgba(247,169,74,0.12); color: var(--accent4); }
+  .hard { background: rgba(247,106,106,0.12); color: var(--accent3); }
+  footer { text-align: center; padding: 40px; color: var(--muted); font-family: var(--mono); font-size: 12px; border-top: 1px solid var(--border); }
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="hero-label">// Challenge_7 — pensar arquitectura antes de programar</div>
+  <h1>Arquitectura de Software<br><span>sin perderse en el código</span></h1>
+  <p class="hero-sub">Una guía visual para empezar a diseñar sistemas: responsabilidades, dominios, microservicios, APIs, bases de datos, comunicación, errores, Docker y decisiones que podés defender en una presentación.</p>
+  <div class="badges">
+    <span class="badge badge-purple">responsabilidades</span>
+    <span class="badge badge-teal">microservicios</span>
+    <span class="badge badge-red">fallos controlados</span>
+    <span class="badge badge-amber">Docker Compose</span>
+  </div>
+</div>
+<nav>
+  <a href="#inicio" class="active">Inicio</a>
+  <a href="#mentalidad">Mentalidad</a>
+  <a href="#pasos">Pasos</a>
+  <a href="#ejemplo">Ejemplo</a>
+  <a href="#flujo">Flujo</a>
+  <a href="#datos">Datos</a>
+  <a href="#errores">Errores</a>
+  <a href="#presentacion">Presentación</a>
+  <a href="#preguntas">Preguntas</a>
+  <a href="#checklist">Checklist</a>
+</nav>
+<main>
+<section id="inicio">
+  <div class="section-header"><span class="section-num">01</span><h2>¿Qué significa pensar en arquitectura?</h2></div>
+  <div class="divider"></div>
+  <div class="card-grid">
+    <div class="card"><span class="card-icon">🧠</span><div class="card-title">No empezás por código</div><p>Primero entendés el problema, las partes del sistema, quién hace qué cosa y qué datos necesita cada parte.</p></div>
+    <div class="card"><span class="card-icon">🧩</span><div class="card-title">Separás responsabilidades</div><p>Una buena arquitectura evita que login, productos, pagos, pedidos y stock estén mezclados en una sola bola de nieve.</p></div>
+    <div class="card"><span class="card-icon">📡</span><div class="card-title">Definís comunicación</div><p>Los servicios se hablan por APIs REST, eventos o colas. No se meten directamente en la base de datos del otro.</p></div>
+    <div class="card"><span class="card-icon">🛡️</span><div class="card-title">Pensás en fallos</div><p>Arquitectura también es decidir qué pasa si un servicio tarda, responde mal o directamente se cae.</p></div>
+  </div>
+  <div class="concept">
+    <h3>Explicación simple</h3>
+    <p>Pensar en arquitectura de software es diseñar el sistema antes de construirlo. Es decidir qué módulos o servicios existen, qué responsabilidad tiene cada uno, dónde viven los datos, cómo se comunican, cómo se autentican y cómo reaccionan ante errores.</p>
+    <p>En tu challenge, esto encaja perfecto porque tenés que dividir un monolito llamado “EL MAMUT” en microservicios autónomos, con APIs REST, autenticación, bases independientes, Docker y configuración por variables de entorno.</p>
+  </div>
+  <div class="tip"><strong>Frase clave:</strong><br>Arquitectura no es decorar el código. Es decidir la estructura del sistema para que sea entendible, mantenible y resistente a fallos.</div>
+</section>
+
+<section id="mentalidad">
+  <div class="section-header"><span class="section-num teal">02</span><h2>La mentalidad correcta</h2></div>
+  <div class="divider"></div>
+  <div class="concept">
+    <h3>Antes de preguntar “¿qué archivo creo?”, preguntá esto:</h3>
+    <ul>
+      <li>¿Qué problema real resuelve mi sistema?</li>
+      <li>¿Qué funcionalidades principales necesita?</li>
+      <li>¿Qué partes del negocio son distintas entre sí?</li>
+      <li>¿Qué datos pertenecen a cada parte?</li>
+      <li>¿Qué servicio necesita hablar con otro?</li>
+      <li>¿Qué pasa si una parte falla?</li>
+      <li>¿Qué decisión puedo explicar y defender?</li>
+    </ul>
+  </div>
+  <div class="concept">
+    <h3>Lo que NO es arquitectura</h3>
+    <p>No es solamente tener muchas carpetas. No es separar archivos porque sí. No es crear cinco servicios que igual comparten la misma base de datos y están súper acoplados.</p>
+    <p>Una arquitectura tiene sentido cuando cada parte tiene una razón clara para existir.</p>
+  </div>
+</section>
+
+<section id="pasos">
+  <div class="section-header"><span class="section-num amber">03</span><h2>Proceso para diseñar tu arquitectura</h2></div>
+  <div class="divider"></div>
+  <div class="arch-flow">
+    <div class="arch-node"><div class="arch-line"><div class="arch-dot" style="border-color:#7c6af7;background:rgba(124,106,247,.2)"></div><div class="arch-connector"></div></div><div class="arch-content" style="border-color:rgba(124,106,247,.3)"><h4 style="color:#7c6af7">1. Elegí el sistema</h4><p>Ejemplo: tienda online, delivery, gestor de tareas, reservas, biblioteca o app de cursos.</p></div></div>
+    <div class="arch-node"><div class="arch-line"><div class="arch-dot" style="border-color:#3ecfb0;background:rgba(62,207,176,.2)"></div><div class="arch-connector"></div></div><div class="arch-content" style="border-color:rgba(62,207,176,.3)"><h4 style="color:#3ecfb0">2. Listá funcionalidades</h4><p>Login, crear productos, consultar stock, crear pedidos, pagar, cancelar, listar historial.</p></div></div>
+    <div class="arch-node"><div class="arch-line"><div class="arch-dot" style="border-color:#f7a94a;background:rgba(247,169,74,.2)"></div><div class="arch-connector"></div></div><div class="arch-content" style="border-color:rgba(247,169,74,.3)"><h4 style="color:#f7a94a">3. Agrupá por dominio</h4><p>Las funcionalidades parecidas van juntas. Productos con productos, pagos con pagos, pedidos con pedidos.</p></div></div>
+    <div class="arch-node"><div class="arch-line"><div class="arch-dot" style="border-color:#82aaff;background:rgba(130,170,255,.2)"></div><div class="arch-connector"></div></div><div class="arch-content" style="border-color:rgba(130,170,255,.3)"><h4 style="color:#82aaff">4. Definí APIs</h4><p>Cada microservicio expone endpoints REST claros con GET, POST, PUT/PATCH y DELETE.</p></div></div>
+    <div class="arch-node"><div class="arch-line"><div class="arch-dot" style="border-color:#f76a6a;background:rgba(247,106,106,.2)"></div></div><div class="arch-content" style="border-color:rgba(247,106,106,.3)"><h4 style="color:#f76a6a">5. Diseñá datos y fallos</h4><p>Cada servicio tiene su DB. Después pensás errores: 401, 404, 409, 500, timeouts, retries y logs.</p></div></div>
+  </div>
+</section>
+
+<section id="ejemplo">
+  <div class="section-header"><span class="section-num red">04</span><h2>Ejemplo aplicado: tienda online</h2></div>
+  <div class="divider"></div>
+  <div class="service-grid">
+    <div class="service-card"><h4 style="color:#7c6af7">auth-service</h4><p>Responsable de usuarios, login y tokens.</p><code>POST /auth/register<br>POST /auth/login<br>GET /auth/me</code></div>
+    <div class="service-card"><h4 style="color:#3ecfb0">products-service</h4><p>Responsable del catálogo de productos.</p><code>GET /products<br>GET /products/{id}<br>POST /products<br>PUT /products/{id}</code></div>
+    <div class="service-card"><h4 style="color:#f7a94a">inventory-service</h4><p>Responsable del stock disponible y reservas.</p><code>GET /inventory/{product_id}<br>POST /inventory/reserve<br>POST /inventory/release</code></div>
+    <div class="service-card"><h4 style="color:#82aaff">orders-service</h4><p>Responsable de crear pedidos y coordinar el flujo.</p><code>POST /orders<br>GET /orders/{id}<br>PATCH /orders/{id}/cancel</code></div>
+    <div class="service-card"><h4 style="color:#f76a6a">payments-service</h4><p>Responsable de procesar pagos simulados.</p><code>POST /payments<br>GET /payments/{id}<br>POST /payments/{id}/refund</code></div>
+  </div>
+  <div class="tip"><strong>Ojo:</strong><br>orders-service puede coordinar el pedido, pero no debería guardar productos, stock ni pagos como si fueran su responsabilidad principal.</div>
+</section>
+
+<section id="flujo">
+  <div class="section-header"><span class="section-num teal">05</span><h2>Cómo pensar el flujo principal</h2></div>
+  <div class="divider"></div>
+  <div class="concept">
+    <h3>Flujo: crear un pedido</h3>
+<pre><span class="cm"># El usuario quiere comprar 3 unidades del producto 7</span>
+Cliente
+  |
+  v
+POST /orders
+  |
+  v
+orders-service
+  |
+  |-- consulta producto ----------> products-service
+  |
+  |-- reserva stock --------------> inventory-service
+  |
+  |-- procesa pago ---------------> payments-service
+  |
+  v
+guarda pedido en orders_db</pre>
+    <p>Este flujo muestra que el servicio de pedidos no hace todo solo. Coordina, pregunta y decide según la respuesta de otros servicios.</p>
+  </div>
+  <div class="concept">
+    <h3>Request entre servicios</h3>
+<pre>POST /inventory/reserve HTTP/1.1
+Authorization: Bearer internal-secret-token
+Content-Type: application/json
+
+{
+  <span class="str">"product_id"</span>: <span class="num">7</span>,
+  <span class="str">"quantity"</span>: <span class="num">3</span>,
+  <span class="str">"order_id"</span>: <span class="str">"ord_123"</span>
+}</pre>
+    <p>La comunicación entre servicios debería ser explícita. El token va en el header, los datos van en JSON y el otro servicio responde con un status code claro.</p>
+  </div>
+</section>
+
+<section id="datos">
+  <div class="section-header"><span class="section-num amber">06</span><h2>Dónde vive cada dato</h2></div>
+  <div class="divider"></div>
+  <table class="skills-table">
+    <thead><tr><th>Servicio</th><th>Qué datos guarda</th><th>Qué NO debería guardar</th></tr></thead>
+    <tbody>
+      <tr><td class="skill-name">auth-service</td><td class="skill-desc">usuarios, emails, passwords hasheadas, tokens</td><td class="skill-desc">pedidos, stock, pagos</td></tr>
+      <tr><td class="skill-name">products-service</td><td class="skill-desc">nombre, descripción, precio, categoría</td><td class="skill-desc">cantidad disponible, pagos del cliente</td></tr>
+      <tr><td class="skill-name">inventory-service</td><td class="skill-desc">product_id, stock, reservas</td><td class="skill-desc">nombre completo del producto, datos de tarjeta</td></tr>
+      <tr><td class="skill-name">orders-service</td><td class="skill-desc">pedido, user_id, items, estado</td><td class="skill-desc">password del usuario, stock real, detalles del pago</td></tr>
+      <tr><td class="skill-name">payments-service</td><td class="skill-desc">payment_id, order_id, monto, estado</td><td class="skill-desc">catálogo completo, stock, password</td></tr>
+    </tbody>
+  </table>
+  <div class="concept">
+    <h3>Regla de oro</h3>
+    <p>Un microservicio no entra directo a la base de datos de otro. Si necesita información, se la pide por API o la recibe por un evento.</p>
+<pre><span class="cm"># Mal</span>
+orders-service ---- lee directamente ----> inventory_db
+
+<span class="cm"># Bien</span>
+orders-service ---- HTTP/API -----------> inventory-service ----> inventory_db</pre>
+  </div>
+</section>
+
+<section id="errores">
+  <div class="section-header"><span class="section-num red">07</span><h2>Arquitectura también es pensar errores</h2></div>
+  <div class="divider"></div>
+  <div class="card-grid">
+    <div class="card"><span class="card-icon">🔐</span><div class="card-title">Token inválido</div><p>Responder 401 Unauthorized o 403 Forbidden. No ejecutar la operación.</p></div>
+    <div class="card"><span class="card-icon">🔎</span><div class="card-title">Producto inexistente</div><p>Responder 404 Not Found. El pedido no debería crearse con un producto fantasma.</p></div>
+    <div class="card"><span class="card-icon">📦</span><div class="card-title">Sin stock</div><p>Responder 409 Conflict. El problema no es técnico, es una regla de negocio.</p></div>
+    <div class="card"><span class="card-icon">🔥</span><div class="card-title">Servicio caído</div><p>Usar timeout, retry controlado, logs y una respuesta clara. No dejar que explote todo.</p></div>
+  </div>
+  <div class="concept">
+    <h3>Ejemplo de error bien diseñado</h3>
+<pre>HTTP/1.1 <span class="num">409</span> Conflict
+Content-Type: application/json
+
+{
+  <span class="str">"error"</span>: <span class="str">"INSUFFICIENT_STOCK"</span>,
+  <span class="str">"message"</span>: <span class="str">"No hay stock suficiente para el producto 7"</span>
+}</pre>
+    <p>Esto es mejor que devolver cualquier cosa con 200 o mostrar un traceback interno. El cliente entiende qué pasó.</p>
+  </div>
+</section>
+
+<section id="presentacion">
+  <div class="section-header"><span class="section-num teal">08</span><h2>Cómo explicarlo en tu presentación</h2></div>
+  <div class="divider"></div>
+  <div class="concept">
+    <h3>Intro de 30 segundos</h3>
+    <p>Para pensar la arquitectura, primero identifiqué las responsabilidades del sistema. Elegí una tienda online porque tiene dominios claros: usuarios, productos, inventario, pedidos y pagos. Separé cada dominio en un microservicio con API REST propia, base de datos independiente y contenedor Docker propio. Los servicios se comunican por HTTP usando JSON y autenticación por token. De esta forma, el sistema queda más modular, mantenible y preparado para manejar fallos sin caer completo.</p>
+  </div>
+  <div class="concept">
+    <h3>Frases que podés usar</h3>
+    <ul>
+      <li>No separé por carpetas, separé por responsabilidades del negocio.</li>
+      <li>Cada microservicio tiene una razón clara para existir.</li>
+      <li>Los servicios no comparten base de datos para evitar acoplamiento.</li>
+      <li>orders-service coordina el flujo, pero no invade responsabilidades ajenas.</li>
+      <li>Uso variables de entorno para evitar hardcodear URLs, tokens y credenciales.</li>
+      <li>Docker Compose permite levantar todo el ecosistema con un solo comando.</li>
+      <li>Diseñé pensando también en errores: token inválido, producto inexistente, falta de stock y servicios caídos.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="preguntas">
+  <div class="section-header"><span class="section-num">09</span><h2>Preguntas que podrían hacerte</h2></div>
+  <div class="divider"></div>
+  <div class="tip"><strong>Tip:</strong> Hacé click en cada pregunta para ver la respuesta.</div>
+  <div class="q-grid" id="questions-container"></div>
+</section>
+
+<section id="checklist">
+  <div class="section-header"><span class="section-num red">10</span><h2>Checklist para saber si tu arquitectura está bien pensada</h2></div>
+  <div class="divider"></div>
+  <div class="checklist">
+    <div class="check-item"><div class="check-box" onclick="toggleCheck(this)"></div><div class="check-label"><strong>El sistema elegido es claro</strong>Podés explicar en una frase qué problema resuelve.</div></div>
+    <div class="check-item"><div class="check-box" onclick="toggleCheck(this)"></div><div class="check-label"><strong>Tenés funcionalidades listadas</strong>No empezaste por código sin saber qué necesita el sistema.</div></div>
+    <div class="check-item"><div class="check-box" onclick="toggleCheck(this)"></div><div class="check-label"><strong>Separaste por dominio de negocio</strong>Productos, inventario, pedidos, pagos y usuarios no están mezclados.</div></div>
+    <div class="check-item"><div class="check-box" onclick="toggleCheck(this)"></div><div class="check-label"><strong>Cada servicio tiene responsabilidad única</strong>No hay un servicio llamado manager-service que hace todo.</div></div>
+    <div class="check-item"><div class="check-box" onclick="toggleCheck(this)"></div><div class="check-label"><strong>Cada servicio tiene API REST</strong>Endpoints claros con métodos HTTP correctos.</div></div>
+    <div class="check-item"><div class="check-box" onclick="toggleCheck(this)"></div><div class="check-label"><strong>Cada servicio tiene su propia base</strong>Nada de compartir tablas como si fuera un monolito disfrazado.</div></div>
+    <div class="check-item"><div class="check-box" onclick="toggleCheck(this)"></div><div class="check-label"><strong>Hay autenticación entre servicios</strong>Usás Authorization: Bearer token o JWT.</div></div>
+    <div class="check-item"><div class="check-box" onclick="toggleCheck(this)"></div><div class="check-label"><strong>Pensaste errores</strong>Sabés qué pasa con 401, 404, 409, 500, timeouts y servicios caídos.</div></div>
+    <div class="check-item"><div class="check-box" onclick="toggleCheck(this)"></div><div class="check-label"><strong>Podés defender tus decisiones</strong>No solo funciona: podés explicar por qué está dividido así.</div></div>
+  </div>
+</section>
+</main>
+<footer>Arquitectura de Software — Pensar responsabilidades // Diseñar servicios // Defender decisiones</footer>
+<script>
+const questions = [
+  { cat: 'Base', difficulty: 'easy', q: '¿Qué es arquitectura de software?', a: 'Es la forma en que organizás un sistema: sus partes, responsabilidades, datos, comunicación, seguridad y manejo de errores.' },
+  { cat: 'Base', difficulty: 'easy', q: '¿Por qué no conviene empezar directamente codeando?', a: 'Porque podés terminar mezclando responsabilidades. Primero necesitás saber qué partes existen y cómo se relacionan.' },
+  { cat: 'Base', difficulty: 'medium', q: '¿Cuál es la diferencia entre una funcionalidad y un servicio?', a: 'Una funcionalidad es algo que el sistema hace. Un servicio agrupa funcionalidades relacionadas bajo una responsabilidad clara.' },
+  { cat: 'Microservicios', difficulty: 'easy', q: '¿Qué es un microservicio?', a: 'Es una parte independiente del sistema con responsabilidad específica, API propia, datos propios y despliegue propio.' },
+  { cat: 'Microservicios', difficulty: 'medium', q: '¿Por qué separar por dominio de negocio?', a: 'Porque el sistema queda más entendible. Productos, pagos, pedidos e inventario cambian por razones diferentes, entonces conviene separarlos.' },
+  { cat: 'Microservicios', difficulty: 'hard', q: '¿Qué sería un monolito disfrazado?', a: 'Tener muchos servicios pero todos dependiendo de la misma base de datos o de la lógica interna de otros servicios. Parece distribuido, pero sigue acoplado.' },
+  { cat: 'Datos', difficulty: 'medium', q: '¿Por qué cada servicio tiene su propia base de datos?', a: 'Para mantener independencia. Si todos comparten tablas, un cambio en una parte puede romper a las demás.' },
+  { cat: 'Datos', difficulty: 'medium', q: 'Si orders-service necesita stock, ¿qué hace?', a: 'Le pregunta a inventory-service por API. No lee directamente la base de datos de inventario.' },
+  { cat: 'REST', difficulty: 'easy', q: '¿Para qué sirve una API REST en esta arquitectura?', a: 'Sirve como contrato de comunicación. Define cómo otros clientes o servicios pueden pedir información o ejecutar acciones.' },
+  { cat: 'REST', difficulty: 'medium', q: '¿Por qué usar POST para crear pedidos?', a: 'Porque crear un pedido modifica el estado del sistema. GET debería usarse para consultar, no para modificar.' },
+  { cat: 'Errores', difficulty: 'medium', q: '¿Qué pasa si no hay stock?', a: 'inventory-service debería responder 409 Conflict y orders-service debería cancelar o no continuar el pedido.' },
+  { cat: 'Errores', difficulty: 'hard', q: '¿Qué pasa si payments-service se cae?', a: 'orders-service debería manejar el fallo con timeout, retry controlado o marcar el pedido como pendiente/fallido. No debería caerse todo el sistema.' },
+  { cat: 'Presentación', difficulty: 'medium', q: '¿Cómo defendés tu arquitectura?', a: 'Explicando que separaste por responsabilidades claras, evitaste bases compartidas, definiste APIs REST y pensaste los errores principales.' },
+  { cat: 'Presentación', difficulty: 'hard', q: '¿Qué mejorarías en una versión real?', a: 'Agregaría observabilidad, logs centralizados, métricas, tracing, HTTPS, JWT real, colas de eventos, CI/CD y tests de integración.' }
+];
+function renderQuestions(){const c=document.getElementById('questions-container');const by={};questions.forEach((q,i)=>{if(!by[q.cat])by[q.cat]=[];by[q.cat].push({...q,idx:i});});let html='';let n=1;for(const [cat,qs] of Object.entries(by)){html+=`<div class="q-category">${cat}</div>`;qs.forEach(q=>{const label=q.difficulty==='easy'?'fácil':q.difficulty==='medium'?'medio':'difícil';html+=`<div class="q-item" onclick="toggleQ(this)"><div class="q-num">${String(n).padStart(2,'0')}</div><div style="flex:1"><div class="q-text">${q.q}</div><div class="q-answer">${q.a}</div></div><div class="q-difficulty ${q.difficulty}">${label}</div></div>`;n++;});}c.innerHTML=html;}
+function toggleQ(el){el.classList.toggle('open');}
+function toggleCheck(el){el.classList.toggle('checked');el.textContent=el.classList.contains('checked')?'✓':'';}
+const navLinks=document.querySelectorAll('nav a');const sections=document.querySelectorAll('section');window.addEventListener('scroll',()=>{let current='';sections.forEach(s=>{if(window.scrollY>=s.offsetTop-120)current=s.id;});navLinks.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+current));});renderQuestions();
+</script>
+</body>
+</html>
